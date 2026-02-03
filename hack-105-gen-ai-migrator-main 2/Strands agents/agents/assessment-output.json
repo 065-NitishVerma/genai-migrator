@@ -1,0 +1,604 @@
+{
+  "applications": [
+    {
+      "applicationName": "ECommerce-Frontend",
+      "applicationId": "app-34b54b55",
+      "servers": [
+        {
+          "env": "prod",
+          "serverName": "web-server-01",
+          "serverId": "ser-c94775c7",
+          "waveId": "wave2",
+          "os": "Linux",
+          "server_os_version": "Amazon Linux 2023",
+          "instance_type": "t3.medium",
+          "server_fqdn": "ip-172-31-22-45.ec2.internal",
+          "privateIpAddress": "172.31.22.45",
+          "target_accounts": [
+            {
+              "accountId": "640168436161",
+              "vpc": {
+                "vpcId": "vpc-0e14079fc3829eb75",
+                "cidr": "172.31.0.0/16",
+                "subnet": {
+                  "subnetId": "subnet-0e31df4dd488e44ed",
+                  "cidr": "172.31.80.0/20",
+                  "az": "us-east-1a"
+                },
+                "subnets": [
+                  {
+                    "subnetId": "subnet-0e31df4dd488e44ed"
+                  },
+                  {
+                    "subnetId": "subnet-0d19533972ecedece"
+                  }
+                ],
+                "securityGroup": {
+                  "name": "#PLACEHOLDER",
+                  "description": "#PLACEHOLDER",
+                  "sg-id": "#PLACEHOLDER",
+                  "ingress": [
+                    {
+                      "fromPort": 80,
+                      "toPort": 80,
+                      "protocol": "tcp",
+                      "cidrBlocks": [
+                        "10.0.0.0/16"
+                      ]
+                    },
+                    {
+                      "fromPort": 443,
+                      "toPort": 443,
+                      "protocol": "tcp",
+                      "cidrBlocks": [
+                        "10.0.0.0/16"
+                      ]
+                    }
+                  ],
+                  "egress": [
+                    {
+                      "fromPort": 0,
+                      "toPort": 0,
+                      "protocol": "-1",
+                      "cidrBlocks": [
+                        "0.0.0.0/0"
+                      ]
+                    }
+                  ]
+                },
+                "eni": {
+                  "privateIp": "#PLACEHOLDER"
+                },
+                "alb": {
+                  "type": "external",
+                  "name": "#PLACEHOLDER",
+                  "alb-DNS": "#PLACEHOLDER",
+                  "alb-security_group": {
+                    "name": "#PLACEHOLDER",
+                    "description": "#PLACEHOLDER",
+                    "sg-id": "#PLACEHOLDER",
+                    "ingress": [
+                      {
+                        "fromPort": 80,
+                        "toPort": 80,
+                        "protocol": "tcp",
+                        "cidrBlocks": [
+                          "0.0.0.0/0"
+                        ]
+                      },
+                      {
+                        "fromPort": 443,
+                        "toPort": 443,
+                        "protocol": "tcp",
+                        "cidrBlocks": [
+                          "0.0.0.0/0"
+                        ]
+                      }
+                    ],
+                    "egress": [
+                      {
+                        "fromPort": 80,
+                        "toPort": 80,
+                        "protocol": "tcp",
+                        "cidrBlocks": [
+                          "10.0.1.0/24"
+                        ]
+                      },
+                      {
+                        "fromPort": 443,
+                        "toPort": 443,
+                        "protocol": "tcp",
+                        "cidrBlocks": [
+                          "10.0.1.0/24"
+                        ]
+                      }
+                    ]
+                  },
+                  "listeners": [
+                    {
+                      "port": 80,
+                      "protocol": "HTTP",
+                      "target_group": {
+                        "name": "#PLACEHOLDER",
+                        "healthCheckPath": "/health",
+                        "healthCheckPort": 80
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "env": "prod",
+          "serverName": "api-server-01",
+          "serverId": "ser-e0feb14b",
+          "waveId": "wave2",
+          "os": "Linux",
+          "server_os_version": "Amazon Linux 2023",
+          "instance_type": "t3.medium",
+          "server_fqdn": "ip-172-31-22-240.ec2.internal",
+          "privateIpAddress": "172.31.22.240",
+          "target_accounts": [
+            {
+              "accountId": "640168436161",
+              "vpc": {
+                "vpcId": "vpc-0e14079fc3829eb75",
+                "cidr": "172.31.0.0/16",
+                "subnet": {
+                  "subnetId": "subnet-0e31df4dd488e44ed",
+                  "cidr": "172.31.80.0/20",
+                  "az": "us-east-1a"
+                },
+                "subnets": [
+                  {
+                    "subnetId": "subnet-0e31df4dd488e44ed"
+                  },
+                  {
+                    "subnetId": "subnet-0d19533972ecedece"
+                  }
+                ],
+                "securityGroup": {
+                  "name": "#PLACEHOLDER",
+                  "description": "#PLACEHOLDER",
+                  "sg-id": "#PLACEHOLDER",
+                  "ingress": [
+                    {
+                      "fromPort": 80,
+                      "toPort": 80,
+                      "protocol": "tcp",
+                      "cidrBlocks": [
+                        "10.0.0.0/16"
+                      ]
+                    },
+                    {
+                      "fromPort": 443,
+                      "toPort": 443,
+                      "protocol": "tcp",
+                      "cidrBlocks": [
+                        "10.0.0.0/16"
+                      ]
+                    }
+                  ],
+                  "egress": [
+                    {
+                      "fromPort": 0,
+                      "toPort": 0,
+                      "protocol": "-1",
+                      "cidrBlocks": [
+                        "0.0.0.0/0"
+                      ]
+                    }
+                  ]
+                },
+                "eni": {
+                  "privateIp": "#PLACEHOLDER"
+                },
+                "alb": {
+                  "type": "external",
+                  "name": "#PLACEHOLDER",
+                  "alb-DNS": "#PLACEHOLDER",
+                  "alb-security_group": {
+                    "name": "#PLACEHOLDER",
+                    "description": "#PLACEHOLDER",
+                    "sg-id": "#PLACEHOLDER",
+                    "ingress": [
+                      {
+                        "fromPort": 80,
+                        "toPort": 80,
+                        "protocol": "tcp",
+                        "cidrBlocks": [
+                          "0.0.0.0/0"
+                        ]
+                      },
+                      {
+                        "fromPort": 443,
+                        "toPort": 443,
+                        "protocol": "tcp",
+                        "cidrBlocks": [
+                          "0.0.0.0/0"
+                        ]
+                      }
+                    ],
+                    "egress": [
+                      {
+                        "fromPort": 80,
+                        "toPort": 80,
+                        "protocol": "tcp",
+                        "cidrBlocks": [
+                          "10.0.1.0/24"
+                        ]
+                      },
+                      {
+                        "fromPort": 443,
+                        "toPort": 443,
+                        "protocol": "tcp",
+                        "cidrBlocks": [
+                          "10.0.1.0/24"
+                        ]
+                      }
+                    ]
+                  },
+                  "listeners": [
+                    {
+                      "port": 80,
+                      "protocol": "HTTP",
+                      "target_group": {
+                        "name": "#PLACEHOLDER",
+                        "healthCheckPath": "/health",
+                        "healthCheckPort": 80
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "applicationName": "ECommerce-Backend",
+      "applicationId": "app-efa08160",
+      "servers": [
+        {
+          "env": "prod",
+          "serverName": "db-server-01",
+          "serverId": "ser-3e1e2dcc",
+          "waveId": "wave3",
+          "os": "Linux",
+          "server_os_version": "Amazon Linux 2023",
+          "instance_type": "t3.large",
+          "server_fqdn": "ip-172-31-27-54.ec2.internal",
+          "privateIpAddress": "172.31.27.54",
+          "target_accounts": [
+            {
+              "accountId": "640168436161",
+              "vpc": {
+                "vpcId": "vpc-0e14079fc3829eb75",
+                "cidr": "172.31.0.0/16",
+                "subnet": {
+                  "subnetId": "subnet-0e31df4dd488e44ed",
+                  "cidr": "172.31.80.0/20",
+                  "az": "us-east-1a"
+                },
+                "subnets": [
+                  {
+                    "subnetId": "subnet-0e31df4dd488e44ed"
+                  },
+                  {
+                    "subnetId": "subnet-0d19533972ecedece"
+                  }
+                ],
+                "securityGroup": {
+                  "name": "#PLACEHOLDER",
+                  "description": "#PLACEHOLDER",
+                  "sg-id": "#PLACEHOLDER",
+                  "ingress": [
+                    {
+                      "fromPort": 3306,
+                      "toPort": 3306,
+                      "protocol": "tcp",
+                      "cidrBlocks": [
+                        "10.0.0.0/16"
+                      ]
+                    },
+                    {
+                      "fromPort": 22,
+                      "toPort": 22,
+                      "protocol": "tcp",
+                      "cidrBlocks": [
+                        "10.0.0.0/16"
+                      ]
+                    }
+                  ],
+                  "egress": [
+                    {
+                      "fromPort": 0,
+                      "toPort": 0,
+                      "protocol": "-1",
+                      "cidrBlocks": [
+                        "0.0.0.0/0"
+                      ]
+                    }
+                  ]
+                },
+                "eni": {
+                  "privateIp": "#PLACEHOLDER"
+                },
+                "alb": {
+                  "type": "internal",
+                  "name": "#PLACEHOLDER",
+                  "alb-DNS": "#PLACEHOLDER",
+                  "alb-security_group": {
+                    "name": "#PLACEHOLDER",
+                    "description": "#PLACEHOLDER",
+                    "sg-id": "#PLACEHOLDER",
+                    "ingress": [
+                      {
+                        "fromPort": 3306,
+                        "toPort": 3306,
+                        "protocol": "tcp",
+                        "cidrBlocks": [
+                          "10.0.0.0/16"
+                        ]
+                      }
+                    ],
+                    "egress": [
+                      {
+                        "fromPort": 3306,
+                        "toPort": 3306,
+                        "protocol": "tcp",
+                        "cidrBlocks": [
+                          "10.0.1.0/24"
+                        ]
+                      }
+                    ]
+                  },
+                  "listeners": [
+                    {
+                      "port": 3306,
+                      "protocol": "HTTP",
+                      "target_group": {
+                        "name": "#PLACEHOLDER",
+                        "healthCheckPath": "/health",
+                        "healthCheckPort": 8080
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "env": "prod",
+          "serverName": "app-server-01",
+          "serverId": "ser-74c6f76d",
+          "waveId": "wave3",
+          "os": "Linux",
+          "server_os_version": "Amazon Linux 2023",
+          "instance_type": "t3.medium",
+          "server_fqdn": "ip-172-31-22-50.ec2.internal",
+          "privateIpAddress": "172.31.22.50",
+          "target_accounts": [
+            {
+              "accountId": "640168436161",
+              "vpc": {
+                "vpcId": "vpc-0e14079fc3829eb75",
+                "cidr": "172.31.0.0/16",
+                "subnet": {
+                  "subnetId": "subnet-0e31df4dd488e44ed",
+                  "cidr": "172.31.80.0/20",
+                  "az": "us-east-1a"
+                },
+                "subnets": [
+                  {
+                    "subnetId": "subnet-0e31df4dd488e44ed"
+                  },
+                  {
+                    "subnetId": "subnet-0d19533972ecedece"
+                  }
+                ],
+                "securityGroup": {
+                  "name": "#PLACEHOLDER",
+                  "description": "#PLACEHOLDER",
+                  "sg-id": "#PLACEHOLDER",
+                  "ingress": [
+                    {
+                      "fromPort": 8080,
+                      "toPort": 8080,
+                      "protocol": "tcp",
+                      "cidrBlocks": [
+                        "10.0.0.0/16"
+                      ]
+                    },
+                    {
+                      "fromPort": 22,
+                      "toPort": 22,
+                      "protocol": "tcp",
+                      "cidrBlocks": [
+                        "10.0.0.0/16"
+                      ]
+                    }
+                  ],
+                  "egress": [
+                    {
+                      "fromPort": 0,
+                      "toPort": 0,
+                      "protocol": "-1",
+                      "cidrBlocks": [
+                        "0.0.0.0/0"
+                      ]
+                    }
+                  ]
+                },
+                "eni": {
+                  "privateIp": "#PLACEHOLDER"
+                },
+                "alb": {
+                  "type": "internal",
+                  "name": "#PLACEHOLDER",
+                  "alb-DNS": "#PLACEHOLDER",
+                  "alb-security_group": {
+                    "name": "#PLACEHOLDER",
+                    "description": "#PLACEHOLDER",
+                    "sg-id": "#PLACEHOLDER",
+                    "ingress": [
+                      {
+                        "fromPort": 8080,
+                        "toPort": 8080,
+                        "protocol": "tcp",
+                        "cidrBlocks": [
+                          "10.0.0.0/16"
+                        ]
+                      }
+                    ],
+                    "egress": [
+                      {
+                        "fromPort": 8080,
+                        "toPort": 8080,
+                        "protocol": "tcp",
+                        "cidrBlocks": [
+                          "10.0.1.0/24"
+                        ]
+                      }
+                    ]
+                  },
+                  "listeners": [
+                    {
+                      "port": 8080,
+                      "protocol": "HTTP",
+                      "target_group": {
+                        "name": "#PLACEHOLDER",
+                        "healthCheckPath": "/health",
+                        "healthCheckPort": 8080
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "applicationName": "Linux-App",
+      "applicationId": "app-linux001",
+      "servers": [
+        {
+          "env": "test",
+          "serverName": "linuxserver",
+          "serverId": "ser-linux001",
+          "waveId": "wave1",
+          "os": "Linux",
+          "server_os_version": "Amazon Linux 2023",
+          "instance_type": "t3.large",
+          "server_fqdn": "ip-172-31-17-227.ec2.internal",
+          "privateIpAddress": "172.31.17.227",
+          "target_accounts": [
+            {
+              "accountId": "640168436161",
+              "vpc": {
+                "vpcId": "vpc-0e14079fc3829eb75",
+                "cidr": "172.31.0.0/16",
+                "subnet": {
+                  "subnetId": "subnet-0e31df4dd488e44ed",
+                  "cidr": "172.31.0.0/20",
+                  "az": "us-east-1a"
+                },
+                "subnets": [
+                  {
+                    "subnetId": "subnet-0e31df4dd488e44ed"
+                  },
+                  {
+                    "subnetId": "subnet-0d19533972ecedece"
+                  }
+                ],
+                "securityGroup": {
+                  "name": "#PLACEHOLDER",
+                  "description": "#PLACEHOLDER",
+                  "sg-id": "#PLACEHOLDER",
+                  "ingress": [
+                    {
+                      "fromPort": 22,
+                      "toPort": 22,
+                      "protocol": "tcp",
+                      "cidrBlocks": [
+                        "10.0.0.0/16"
+                      ]
+                    },
+                    {
+                      "fromPort": 8080,
+                      "toPort": 8080,
+                      "protocol": "tcp",
+                      "cidrBlocks": [
+                        "10.0.0.0/16"
+                      ]
+                    }
+                  ],
+                  "egress": [
+                    {
+                      "fromPort": 0,
+                      "toPort": 0,
+                      "protocol": "-1",
+                      "cidrBlocks": [
+                        "0.0.0.0/0"
+                      ]
+                    }
+                  ]
+                },
+                "eni": {
+                  "privateIp": "#PLACEHOLDER"
+                },
+                "alb": {
+                  "type": "internal",
+                  "name": "#PLACEHOLDER",
+                  "alb-DNS": "#PLACEHOLDER",
+                  "alb-security_group": {
+                    "name": "#PLACEHOLDER",
+                    "description": "#PLACEHOLDER",
+                    "sg-id": "#PLACEHOLDER",
+                    "ingress": [
+                      {
+                        "fromPort": 8080,
+                        "toPort": 8080,
+                        "protocol": "tcp",
+                        "cidrBlocks": [
+                          "10.0.0.0/16"
+                        ]
+                      }
+                    ],
+                    "egress": [
+                      {
+                        "fromPort": 8080,
+                        "toPort": 8080,
+                        "protocol": "tcp",
+                        "cidrBlocks": [
+                          "10.0.1.0/24"
+                        ]
+                      }
+                    ]
+                  },
+                  "listeners": [
+                    {
+                      "port": 8080,
+                      "protocol": "HTTP",
+                      "target_group": {
+                        "name": "#PLACEHOLDER",
+                        "healthCheckPath": "/health",
+                        "healthCheckPort": 8080
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

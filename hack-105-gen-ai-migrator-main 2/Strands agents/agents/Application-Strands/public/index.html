@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Migrator</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-cloud-upload-alt"></i> AI Migrator</h1>
+            <p>Upload your assessment file and let AI help you migrate your applications</p>
+        </header>
+
+        <!-- File Upload Section -->
+        <div id="upload-section" class="section">
+            <div class="upload-area">
+                <i class="fas fa-file-upload"></i>
+                <h3>Upload Assessment Output File</h3>
+                <p>Select your assessment-output.json file to begin</p>
+                <input type="file" id="file-input" accept=".json" style="display: none;">
+                <button id="upload-btn" class="btn btn-primary">
+                    <i class="fas fa-folder-open"></i> Choose File
+                </button>
+                <div id="file-info" class="file-info" style="display: none;"></div>
+                <button id="process-btn" class="btn btn-success" style="display: none;">
+                    <i class="fas fa-cogs"></i> Process File
+                </button>
+            </div>
+        </div>
+
+        <!-- Applications Overview -->
+        <div id="applications-section" class="section" style="display: none;">
+            <h3><i class="fas fa-list"></i> Detected Applications</h3>
+            <div id="applications-list" class="applications-grid"></div>
+            <button id="create-resources-btn" class="btn btn-primary">
+                <i class="fas fa-rocket"></i> Create Resources
+            </button>
+        </div>
+
+        <!-- Progress Section -->
+        <div id="progress-section" class="section" style="display: none;">
+            <h3><i class="fas fa-tasks"></i> Resource Creation Progress</h3>
+            <div id="progress-container">
+                <div id="progress-bar">
+                    <div id="progress-fill"></div>
+                </div>
+                <div id="progress-text">Initializing...</div>
+            </div>
+            <div id="progress-details"></div>
+        </div>
+
+        <!-- CMF Section -->
+        <div id="cmf-section" class="section" style="display: none;">
+            <h3><i class="fas fa-file-excel"></i> CMF Intake Form</h3>
+            <p>Resources have been created successfully. Now create your CMF intake form.</p>
+            <button id="create-cmf-btn" class="btn btn-success">
+                <i class="fas fa-file-plus"></i> Create CMF Intake Form
+            </button>
+            <div id="cmf-status" style="display: none;"></div>
+        </div>
+
+        <!-- Download Section -->
+        <div id="download-section" class="section" style="display: none;">
+            <h3><i class="fas fa-download"></i> Download CMF Intake Form</h3>
+            <p>Your CMF intake form has been created and is ready for download.</p>
+            <button id="download-btn" class="btn btn-primary">
+                <i class="fas fa-file-download"></i> Download Form
+            </button>
+            <div class="setup-instructions">
+                <h4><i class="fas fa-info-circle"></i> Next Steps - CMF Setup Instructions</h4>
+                <ol>
+                    <li>Download the CMF intake form above</li>
+                    <li>Review and complete all required fields in the Excel file</li>
+                    <li>Upload the completed form to your CMF portal</li>
+                    <li>Follow your organization's CMF approval process</li>
+                    <li>Once approved, you can proceed with the migration</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Wave Management Sections -->
+        <div id="waves-section" class="section" style="display: none;">
+            <h3><i class="fas fa-layer-group"></i> Migration Waves</h3>
+            
+            <!-- Wave Tabs -->
+            <div class="wave-tabs">
+                <button class="wave-tab active" data-wave="1">Wave 1</button>
+                <button class="wave-tab" data-wave="2">Wave 2</button>
+                <button class="wave-tab" data-wave="3">Wave 3</button>
+            </div>
+            
+            <!-- Wave 1 Content -->
+            <div id="wave-1-content" class="wave-content active">
+                <div class="wave-header">
+                    <h4><i class="fas fa-water"></i> Wave 1 Migration Tasks</h4>
+                    <span class="wave-status">Ready</span>
+                </div>
+                
+                <div class="migration-tasks">
+                    <div class="task-grid">
+                        <div class="task-category">
+                            <h5>Prerequisites & Setup</h5>
+                            <button class="btn btn-task" data-task="check-prerequisites" data-wave="1">
+                                <i class="fas fa-check-circle"></i> Check Prerequisites
+                            </button>
+                            <button class="btn btn-task" data-task="install-mgn-agents" data-wave="1">
+                                <i class="fas fa-download"></i> Install MGN Agents
+                            </button>
+                        </div>
+                        
+                        <div class="task-category">
+                            <h5>Replication & Verification</h5>
+                            <button class="btn btn-task" data-task="verify-replication" data-wave="1">
+                                <i class="fas fa-sync"></i> Verify Replication
+                            </button>
+                            <button class="btn btn-task" data-task="verify-instance" data-wave="1">
+                                <i class="fas fa-server"></i> Verify Instance Status
+                            </button>
+                        </div>
+                        
+                        <div class="task-category">
+                            <h5>Network & Connectivity</h5>
+                            <button class="btn btn-task" data-task="get-target-ip" data-wave="1">
+                                <i class="fas fa-network-wired"></i> Get Target IPs
+                            </button>
+                            <button class="btn btn-task" data-task="verify-target-connection" data-wave="1">
+                                <i class="fas fa-link"></i> Verify Connection
+                            </button>
+                        </div>
+                        
+                        <div class="task-category">
+                            <h5>Actions & Cutover</h5>
+                            <button class="btn btn-task btn-warning" data-task="mgn-actions" data-wave="1">
+                                <i class="fas fa-cogs"></i> MGN Actions
+                            </button>
+                            <button class="btn btn-task" data-task="post-cutover" data-wave="1">
+                                <i class="fas fa-flag-checkered"></i> Post-Cutover Validation
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Wave 1 Chat -->
+                <div class="wave-chat">
+                    <h5><i class="fas fa-comments"></i> Wave 1 Assistant</h5>
+                    <div class="chat-container">
+                        <div id="wave-1-messages" class="chat-messages"></div>
+                        <div class="chat-input-container">
+                            <input type="text" id="wave-1-input" class="chat-input" placeholder="Ask about Wave 1 migration...">
+                            <button class="btn btn-primary chat-send" data-wave="1">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="wave-1-result" class="task-result" style="display: none;"></div>
+            </div>
+            
+            <!-- Wave 2 Content -->
+            <div id="wave-2-content" class="wave-content">
+                <div class="wave-header">
+                    <h4><i class="fas fa-water"></i> Wave 2 Migration Tasks</h4>
+                    <span class="wave-status">Pending</span>
+                </div>
+                
+                <div class="migration-tasks">
+                    <div class="task-grid">
+                        <div class="task-category">
+                            <h5>Prerequisites & Setup</h5>
+                            <button class="btn btn-task" data-task="check-prerequisites" data-wave="2">
+                                <i class="fas fa-check-circle"></i> Check Prerequisites
+                            </button>
+                            <button class="btn btn-task" data-task="install-mgn-agents" data-wave="2">
+                                <i class="fas fa-download"></i> Install MGN Agents
+                            </button>
+                        </div>
+                        
+                        <div class="task-category">
+                            <h5>Replication & Verification</h5>
+                            <button class="btn btn-task" data-task="verify-replication" data-wave="2">
+                                <i class="fas fa-sync"></i> Verify Replication
+                            </button>
+                            <button class="btn btn-task" data-task="verify-instance" data-wave="2">
+                                <i class="fas fa-server"></i> Verify Instance Status
+                            </button>
+                        </div>
+                        
+                        <div class="task-category">
+                            <h5>Network & Connectivity</h5>
+                            <button class="btn btn-task" data-task="get-target-ip" data-wave="2">
+                                <i class="fas fa-network-wired"></i> Get Target IPs
+                            </button>
+                            <button class="btn btn-task" data-task="verify-target-connection" data-wave="2">
+                                <i class="fas fa-link"></i> Verify Connection
+                            </button>
+                        </div>
+                        
+                        <div class="task-category">
+                            <h5>Actions & Cutover</h5>
+                            <button class="btn btn-task btn-warning" data-task="mgn-actions" data-wave="2">
+                                <i class="fas fa-cogs"></i> MGN Actions
+                            </button>
+                            <button class="btn btn-task" data-task="post-cutover" data-wave="2">
+                                <i class="fas fa-flag-checkered"></i> Post-Cutover Validation
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Wave 2 Chat -->
+                <div class="wave-chat">
+                    <h5><i class="fas fa-comments"></i> Wave 2 Assistant</h5>
+                    <div class="chat-container">
+                        <div id="wave-2-messages" class="chat-messages"></div>
+                        <div class="chat-input-container">
+                            <input type="text" id="wave-2-input" class="chat-input" placeholder="Ask about Wave 2 migration...">
+                            <button class="btn btn-primary chat-send" data-wave="2">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="wave-2-result" class="task-result" style="display: none;"></div>
+            </div>
+            
+            <!-- Wave 3 Content -->
+            <div id="wave-3-content" class="wave-content">
+                <div class="wave-header">
+                    <h4><i class="fas fa-water"></i> Wave 3 Migration Tasks</h4>
+                    <span class="wave-status">Pending</span>
+                </div>
+                
+                <div class="migration-tasks">
+                    <div class="task-grid">
+                        <div class="task-category">
+                            <h5>Prerequisites & Setup</h5>
+                            <button class="btn btn-task" data-task="check-prerequisites" data-wave="3">
+                                <i class="fas fa-check-circle"></i> Check Prerequisites
+                            </button>
+                            <button class="btn btn-task" data-task="install-mgn-agents" data-wave="3">
+                                <i class="fas fa-download"></i> Install MGN Agents
+                            </button>
+                        </div>
+                        
+                        <div class="task-category">
+                            <h5>Replication & Verification</h5>
+                            <button class="btn btn-task" data-task="verify-replication" data-wave="3">
+                                <i class="fas fa-sync"></i> Verify Replication
+                            </button>
+                            <button class="btn btn-task" data-task="verify-instance" data-wave="3">
+                                <i class="fas fa-server"></i> Verify Instance Status
+                            </button>
+                        </div>
+                        
+                        <div class="task-category">
+                            <h5>Network & Connectivity</h5>
+                            <button class="btn btn-task" data-task="get-target-ip" data-wave="3">
+                                <i class="fas fa-network-wired"></i> Get Target IPs
+                            </button>
+                            <button class="btn btn-task" data-task="verify-target-connection" data-wave="3">
+                                <i class="fas fa-link"></i> Verify Connection
+                            </button>
+                        </div>
+                        
+                        <div class="task-category">
+                            <h5>Actions & Cutover</h5>
+                            <button class="btn btn-task btn-warning" data-task="mgn-actions" data-wave="3">
+                                <i class="fas fa-cogs"></i> MGN Actions
+                            </button>
+                            <button class="btn btn-task" data-task="post-cutover" data-wave="3">
+                                <i class="fas fa-flag-checkered"></i> Post-Cutover Validation
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Wave 3 Chat -->
+                <div class="wave-chat">
+                    <h5><i class="fas fa-comments"></i> Wave 3 Assistant</h5>
+                    <div class="chat-container">
+                        <div id="wave-3-messages" class="chat-messages"></div>
+                        <div class="chat-input-container">
+                            <input type="text" id="wave-3-input" class="chat-input" placeholder="Ask about Wave 3 migration...">
+                            <button class="btn btn-primary chat-send" data-wave="3">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="wave-3-result" class="task-result" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Chat Interface -->
+        <div id="chat-section" class="section" style="display: none;">
+            <h3><i class="fas fa-comments"></i> AI Migrator Chat</h3>
+            <div id="chat-container">
+                <div id="chat-messages"></div>
+                <div id="chat-input-container">
+                    <input type="text" id="chat-input" placeholder="Ask me anything about your migration...">
+                    <button id="send-btn" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loading-overlay" class="loading-overlay" style="display: none;">
+            <div class="loading-spinner">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Processing...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

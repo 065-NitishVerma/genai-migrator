@@ -1,0 +1,14 @@
+# Copy this file to terraform.tfvars and update with your values
+
+# Project configuration
+project_name = "genai-migrator"
+environment  = "prod"  # or "dev", "staging"
+aws_region   = "us-east-1"
+
+# S3 bucket names (will be prefixed with genai-migrator-{env}-)
+# Final names: genai-migrator-prod-assessments, genai-migrator-prod-rag-documents
+assessment_bucket_name     = "genai-migrator-assessments"
+rag_documents_bucket_name = "genai-migrator-rag-documents"
+
+# Target account IDs for cross-account deployment
+target_account_ids = ["640168436161"]

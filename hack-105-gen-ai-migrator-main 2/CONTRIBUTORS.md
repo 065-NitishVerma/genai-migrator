@@ -1,0 +1,3 @@
+- ssarikaa - Developed Foundational Python scripts to interact with CMF    Workflows and created Architecture Diagram and Presentation  
+- nitverse - Developed Strands Agents and related tools to run the foundational scripts and IaC code for infra deployment  
+- shasgops - Developed    application frontend to make the chat interface user-friendly and    terraform scripts for target infrastructu
