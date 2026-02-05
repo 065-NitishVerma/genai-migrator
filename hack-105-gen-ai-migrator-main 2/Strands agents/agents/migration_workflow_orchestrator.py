@@ -12,11 +12,15 @@ import os
 import boto3
 from dotenv import load_dotenv
 
+from script_runners import ScriptDeploymentRunner
+
 # Import migration task agent functions
-from migration_task_agent import list_available_tasks, get_task_requirements, execute_migration_task
+from migration_task_agent import list_available_tasks, get_task_requirements, execute_migration_task_via_executor
 
 # Load environment variables
 load_dotenv()
+
+_runner = ScriptDeploymentRunner()
 
 @tool
 def get_assessment_file(file_path: str = "assessment-output.json") -> str:
@@ -27,51 +31,40 @@ def get_assessment_file(file_path: str = "assessment-output.json") -> str:
     """
     try:
         if not os.path.exists(file_path):
-            return f"❌ Assessment file not found: {file_path}"
+            return f"??? Assessment file not found: {file_path}"
         
         with open(file_path, 'r') as f:
             data = json.load(f)
         
         apps = data.get('applications', [])
-        return f"✅ Assessment loaded: {len(apps)} applications found"
+        return f"??? Assessment loaded: {len(apps)} applications found"
     except Exception as e:
-        return f"❌ Error loading assessment: {str(e)}"
+        return f"??? Error loading assessment: {str(e)}"
 
 @tool
 def deploy_infrastructure_and_update() -> str:
     """Deploy infrastructure, update assessment, and upload to S3"""
     try:
         # Step 1: Generate Terraform configurations
-        print("🚀 Generating Terraform configurations...")
-        tf_result = subprocess.run([
-            'python3', 'generate_terraform_only.py'
-        ], cwd=os.getcwd())
-        
-        if tf_result.returncode != 0:
-            return f"❌ Terraform generation failed"
+        print("???? Generating Terraform configurations...")
+        if _runner.generate() != 0:
+            return f"??? Terraform generation failed"
         
         # Step 2: Deploy infrastructure
-        print("🏗️ Deploying infrastructure...")
-        deploy_result = subprocess.run([
-            'python3', 'terraform_deploy_agent.py'
-        ], cwd=os.getcwd())
-        
-        if deploy_result.returncode != 0:
-            return f"❌ Infrastructure deployment failed"
+        print("??????? Deploying infrastructure...")
+        if _runner.deploy() != 0:
+            return f"??? Infrastructure deployment failed"
         
         # Step 3: Update assessment with outputs
-        print("📝 Updating assessment with deployment outputs...")
-        update_result = subprocess.run([
-            'python3', 'update_assessment_fixed.py'
-        ], cwd=os.getcwd())
+        print("???? Updating assessment with deployment outputs...")
+        if _runner.update_assessment() != 0:
+            return f"??? Assessment update failed"
         
-        if update_result.returncode != 0:
-            return f"❌ Assessment update failed"
-        
-        return "✅ Infrastructure deployed, assessment updated, and uploaded to S3"
+        return "??? Infrastructure deployed, assessment updated, and uploaded to S3"
         
     except Exception as e:
-        return f"❌ Deployment workflow error: {str(e)}"
+        return f"??? Deployment workflow error: {str(e)}"
+
 
 def create_servers_data(assessment_data):
     """Create servers sheet data from assessment"""
@@ -100,6 +93,7 @@ def create_servers_data(assessment_data):
             servers_data.append(row)
     
     return servers_data
+
 
 def create_waves_data(assessment_data):
     """Create waves sheet data from assessment"""
@@ -131,10 +125,10 @@ def create_cmf_intake_form() -> str:
                 pd.DataFrame(waves_data).to_excel(writer, sheet_name='waves', index=False)
             pd.DataFrame(columns=['database_name', 'database_type']).to_excel(writer, sheet_name='databases', index=False)
         
-        return f"✅ CMF intake form created: {len(servers_data)} servers, {len(waves_data)} waves"
+        return f"??? CMF intake form created: {len(servers_data)} servers, {len(waves_data)} waves"
         
     except Exception as e:
-        return f"❌ CMF intake form creation error: {str(e)}"
+        return f"??? CMF intake form creation error: {str(e)}"
 
 @tool
 def query_migration_knowledge(query: str) -> str:
@@ -150,10 +144,10 @@ def query_migration_knowledge(query: str) -> str:
         kb_agent = create_knowledge_base_agent()
         response = kb_agent(f"Migration query: {query}")
         
-        return f"📚 Knowledge Base Response:\n{response.message}"
+        return f"???? Knowledge Base Response:\n{response.message}"
         
     except Exception as e:
-        return f"❌ Knowledge base query error: {str(e)}"
+        return f"??? Knowledge base query error: {str(e)}"
 
 @tool
 def run_complete_workflow() -> str:
@@ -161,27 +155,27 @@ def run_complete_workflow() -> str:
     results = []
     
     # Step 1: Get assessment file
-    results.append("🔍 Step 1: Loading assessment file...")
+    results.append("???? Step 1: Loading assessment file...")
     assessment_result = get_assessment_file()
     results.append(assessment_result)
     
-    if "❌" in assessment_result:
+    if "???" in assessment_result:
         return "\n".join(results)
     
     # Step 2: Deploy infrastructure and update
-    results.append("\n🚀 Step 2: Deploying infrastructure and updating assessment...")
+    results.append("\n???? Step 2: Deploying infrastructure and updating assessment...")
     deploy_result = deploy_infrastructure_and_update()
     results.append(deploy_result)
     
-    if "❌" in deploy_result:
+    if "???" in deploy_result:
         return "\n".join(results)
     
     # Step 3: Create CMF intake form
-    results.append("\n📋 Step 3: Creating CMF intake form...")
+    results.append("\n???? Step 3: Creating CMF intake form...")
     cmf_result = create_cmf_intake_form()
     results.append(cmf_result)
     
-    results.append("\n🎉 Complete workflow finished successfully!")
+    results.append("\n???? Complete workflow finished successfully!")
     return "\n".join(results)
 
 @tool
@@ -194,7 +188,7 @@ def get_workflow_status() -> str:
         "updated_assessment": os.path.exists("assessment-output-updated.json")
     }
     
-    return f"📊 Workflow Status:\n{json.dumps(status, indent=2)}"
+    return f"???? Workflow Status:\n{json.dumps(status, indent=2)}"
 
 # Create the migration workflow orchestrator agent
 migration_orchestrator = Agent(
@@ -208,7 +202,7 @@ migration_orchestrator = Agent(
         get_workflow_status,
         list_available_tasks,
         get_task_requirements,
-        execute_migration_task
+        execute_migration_task_via_executor
     ],
     system_prompt="""You are a Migration Workflow Orchestrator Agent that manages AWS migration workflows.
 
@@ -240,20 +234,21 @@ Commands you understand:
 Always provide clear status updates and next steps."""
 )
 
+
 def main():
     """Interactive migration workflow orchestrator"""
-    print("🌟 AWS Migration Workflow Orchestrator")
+    print("???? AWS Migration Workflow Orchestrator")
     print("=" * 50)
-    print("Workflow: Assessment → Deploy → CMF Form → Knowledge Queries")
+    print("Workflow: Assessment ??? Deploy ??? CMF Form ??? Knowledge Queries")
     print("Commands: 'run workflow', 'check status', or ask migration questions")
     print("Type 'quit' to exit\n")
     
     while True:
         try:
-            user_input = input("🤖 Enter command: ").strip()
+            user_input = input("???? Enter command: ").strip()
             
             if user_input.lower() in ['quit', 'exit']:
-                print("👋 Migration workflow complete!")
+                print("???? Migration workflow complete!")
                 break
             
             if user_input:
@@ -261,10 +256,10 @@ def main():
                 print(f"\n{response.message}\n")
                 
         except KeyboardInterrupt:
-            print("\n👋 Workflow interrupted!")
+            print("\n???? Workflow interrupted!")
             break
         except Exception as e:
-            print(f"❌ Error: {e}")
+            print(f"??? Error: {e}")
 
 if __name__ == "__main__":
     main()

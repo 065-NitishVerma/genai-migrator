@@ -7,6 +7,8 @@ import os
 import json
 from typing import Dict, Any, List
 
+from script_runners import CMFScriptTaskExecutor
+
 # Task configurations from Lambda
 TASK_CONFIGS = {
     'check-prerequisites': {
@@ -165,12 +167,22 @@ def execute_migration_task(task_type: str, parameters: Dict[str, Any]) -> str:
             check=True
         )
         
-        return f"✅ Task '{task_type}' completed successfully!\n\nOutput:\n{result.stdout}"
+        return f"??? Task '{task_type}' completed successfully!\n\nOutput:\n{result.stdout}"
         
     except subprocess.CalledProcessError as e:
-        return f"❌ Error executing task '{task_type}':\n{e.stderr}\n\nOutput:\n{e.stdout}"
+        return f"??? Error executing task '{task_type}':\n{e.stderr}\n\nOutput:\n{e.stdout}"
     except Exception as e:
-        return f"❌ Error: {str(e)}"
+        return f"??? Error: {str(e)}"
+
+
+_executor = CMFScriptTaskExecutor(execute_migration_task)
+
+
+@tool
+def execute_migration_task_via_executor(task_type: str, parameters: Dict[str, Any]) -> str:
+    """Execute a migration task via the TaskExecutor abstraction"""
+    return _executor.execute(task_type, parameters)
+
 
 def create_migration_task_agent(user_id="default"):
     """Create migration task agent with session management"""
@@ -178,7 +190,7 @@ def create_migration_task_agent(user_id="default"):
     
     agent = Agent(
         model="us.anthropic.claude-3-7-sonnet-20250219-v1:0",
-        tools=[list_available_tasks, get_task_requirements, execute_migration_task],
+        tools=[list_available_tasks, get_task_requirements, execute_migration_task_via_executor],
         session_manager=session_manager,
         system_prompt="""You are a Migration Task Assistant that helps users execute AWS MGN migration tasks.
 
@@ -191,7 +203,7 @@ When a user asks to run a migration task:
 1. First identify which task they want to run
 2. Use get_task_requirements to show what parameters are needed
 3. Ask the user to provide the required parameters
-4. Once you have all required parameters, use execute_migration_task to run it
+4. Once you have all required parameters, use execute_migration_task_via_executor to run it
 
 IMPORTANT: When using tools, always show the complete output from the tool to the user.
 
@@ -210,6 +222,7 @@ Always validate parameters before execution and provide clear feedback to users.
     )
     
     return agent
+
 
 def query_migration_task_agent(question: str, user_id="default"):
     """Query the migration task agent"""
