@@ -13,6 +13,10 @@ const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
 const app = express();
 const port = process.env.PORT || 3000;
 
+const APP_DIR = __dirname;
+const AGENTS_DIR = path.resolve(__dirname, '..');
+const PYTHON_CMD = process.env.PYTHON_CMD || 'python';
+
 // AWS Configuration
 const awsConfig = {
     region: process.env.AWS_REGION || 'us-east-1'
@@ -20,6 +24,12 @@ const awsConfig = {
 
 const s3Client = new S3Client(awsConfig);
 const bedrockClient = new BedrockAgentRuntimeClient(awsConfig);
+
+// Agent IDs (default to existing values for compatibility)
+const BEDROCK_AGENT_ID_DEFAULT = process.env.BEDROCK_AGENT_ID_DEFAULT || 'AKTJ6NIYWQ';
+const BEDROCK_AGENT_ALIAS_DEFAULT = process.env.BEDROCK_AGENT_ALIAS_DEFAULT || 'XK609J7Q4A';
+const BEDROCK_AGENT_ID_WAVE = process.env.BEDROCK_AGENT_ID_WAVE || 'QSMABGEZKL';
+const BEDROCK_AGENT_ALIAS_WAVE = process.env.BEDROCK_AGENT_ALIAS_WAVE || 'MFUGDQMUGE';
 
 // Middleware
 app.use(cors());
@@ -35,7 +45,7 @@ const sessions = new Map();
 
 // Routes
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+    res.sendFile(path.join(APP_DIR, 'public', 'index.html'));
 });
 
 // File upload endpoint
@@ -47,10 +57,10 @@ app.post('/api/upload', upload.single('assessmentFile'), async (req, res) => {
 
         const sessionId = uuidv4();
         const fileName = 'assessment-output.json';
-        
+
         // Parse the uploaded JSON to extract applications
         const assessmentData = JSON.parse(req.file.buffer.toString());
-        
+
         // Upload to S3
         const uploadParams = {
             Bucket: process.env.S3_BUCKET_NAME,
@@ -72,14 +82,14 @@ app.post('/api/upload', upload.single('assessmentFile'), async (req, res) => {
             success: true,
             sessionId,
             message: 'File uploaded successfully',
-            applications: assessmentData.applications?.map(app => ({
-                name: app.applicationName,
-                id: app.applicationId
+            applications: assessmentData.applications?.map(appItem => ({
+                name: appItem.applicationName,
+                id: appItem.applicationId
             })) || []
         });
 
     } catch (error) {
-        console.error('Upload error:', error);
+        console.error('[ERROR] Upload error:', error);
         res.status(500).json({ error: 'Failed to upload file: ' + error.message });
     }
 });
@@ -88,32 +98,31 @@ app.post('/api/upload', upload.single('assessmentFile'), async (req, res) => {
 app.post('/api/bedrock/query', async (req, res) => {
     try {
         const { sessionId, query, agentType } = req.body;
-        
+
         if (!sessionId || !sessions.has(sessionId)) {
             return res.status(400).json({ error: 'Invalid session' });
         }
 
-        // Use different agents based on type
-        let agentId, agentAliasId;
+        let agentId;
+        let agentAliasId;
         if (agentType === 'wave') {
-            agentId = 'QSMABGEZKL';
-            agentAliasId = 'MFUGDQMUGE';
+            agentId = BEDROCK_AGENT_ID_WAVE;
+            agentAliasId = BEDROCK_AGENT_ALIAS_WAVE;
         } else {
-            agentId = 'AKTJ6NIYWQ';
-            agentAliasId = 'XK609J7Q4A';
+            agentId = BEDROCK_AGENT_ID_DEFAULT;
+            agentAliasId = BEDROCK_AGENT_ALIAS_DEFAULT;
         }
 
         const invokeParams = {
-            agentId: agentId,
-            agentAliasId: agentAliasId,
-            sessionId: sessionId,
+            agentId,
+            agentAliasId,
+            sessionId,
             inputText: query
         };
 
         const command = new InvokeAgentCommand(invokeParams);
         const response = await bedrockClient.send(command);
 
-        // Process the streaming response
         let fullResponse = '';
         if (response.completion) {
             for await (const chunk of response.completion) {
@@ -131,7 +140,7 @@ app.post('/api/bedrock/query', async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Bedrock query error:', error);
+        console.error('[ERROR] Bedrock query error:', error);
         res.status(500).json({ error: 'Failed to query Bedrock agent: ' + error.message });
     }
 });
@@ -140,39 +149,34 @@ app.post('/api/bedrock/query', async (req, res) => {
 app.post('/api/create-resources', async (req, res) => {
     try {
         const { sessionId } = req.body;
-        console.log(`[${new Date().toISOString()}] Resource creation request received for session: ${sessionId}`);
-        
+        console.log(`[INFO] Resource creation request received for session: ${sessionId}`);
+
         if (!sessionId || !sessions.has(sessionId)) {
-            console.log(`Invalid session: ${sessionId}`);
+            console.log(`[WARN] Invalid session: ${sessionId}`);
             return res.status(400).json({ error: 'Invalid session' });
         }
 
         const sessionData = sessions.get(sessionId);
-        
-        // Check if resource creation is already in progress for this session
+
         if (sessionData.resourceCreationInProgress === true) {
-            console.log(`Resource creation already in progress for session: ${sessionId}`);
+            console.log(`[WARN] Resource creation already in progress for session: ${sessionId}`);
             return res.status(409).json({ error: 'Resource creation already in progress' });
         }
 
-        // Mark resource creation as in progress
         sessionData.resourceCreationInProgress = true;
-        console.log(`Marked resource creation as in progress for session: ${sessionId}`);
-        
+        console.log(`[INFO] Marked resource creation in progress for session: ${sessionId}`);
+
         const applications = sessionData.applications;
-        console.log(`Processing ${applications.length} applications for session: ${sessionId}`);
+        console.log(`[INFO] Processing ${applications.length} applications for session: ${sessionId}`);
 
         const results = [];
 
-        // Create resources for each application
         for (let i = 0; i < applications.length; i++) {
-            const app = applications[i];
-            console.log(`[${new Date().toISOString()}] Starting processing for application ${i + 1}/${applications.length}: ${app.applicationName}`);
-            
+            const appItem = applications[i];
+            console.log(`[INFO] Processing application ${i + 1}/${applications.length}: ${appItem.applicationName}`);
+
             try {
-                const query = `create resource for application '${app.applicationName}'`;
-                console.log(`Making Bedrock query: "${query}"`);
-                
+                const query = `create resource for application '${appItem.applicationName}'`;
                 const invokeParams = {
                     agentId: process.env.BEDROCK_AGENT_ID,
                     agentAliasId: process.env.BEDROCK_AGENT_ALIAS_ID,
@@ -193,40 +197,34 @@ app.post('/api/create-resources', async (req, res) => {
                     }
                 }
 
-                console.log(`[${new Date().toISOString()}] Successfully processed: ${app.applicationName}`);
                 results.push({
-                    applicationName: app.applicationName,
-                    applicationId: app.applicationId,
+                    applicationName: appItem.applicationName,
+                    applicationId: appItem.applicationId,
                     success: true,
                     response: fullResponse
                 });
 
-                // Add 3-minute delay between queries (except for the last application)
                 if (i < applications.length - 1) {
-                    console.log(`[${new Date().toISOString()}] Waiting 2 seconds before processing next application...`);
-                    await new Promise(resolve => setTimeout(resolve, 2 * 1000)); // 2 seconds
+                    await new Promise(resolve => setTimeout(resolve, 2 * 1000));
                 }
 
             } catch (error) {
-                console.error(`[${new Date().toISOString()}] Error processing ${app.applicationName}:`, error);
+                console.error(`[ERROR] Error processing ${appItem.applicationName}:`, error);
                 results.push({
-                    applicationName: app.applicationName,
-                    applicationId: app.applicationId,
+                    applicationName: appItem.applicationName,
+                    applicationId: appItem.applicationId,
                     success: false,
                     error: error.message
                 });
 
-                // Add delay even on error (except for the last application)
                 if (i < applications.length - 1) {
-                    console.log(`[${new Date().toISOString()}] Waiting 2 seconds before processing next application (after error)...`);
-                    await new Promise(resolve => setTimeout(resolve, 2 * 1000)); // 2 seconds
+                    await new Promise(resolve => setTimeout(resolve, 2 * 1000));
                 }
             }
         }
 
-        // Mark resource creation as completed
         sessionData.resourceCreationInProgress = false;
-        console.log(`[${new Date().toISOString()}] All applications processed for session: ${sessionId}. Marked as completed.`);
+        console.log(`[INFO] All applications processed for session: ${sessionId}`);
 
         res.json({
             success: true,
@@ -235,15 +233,14 @@ app.post('/api/create-resources', async (req, res) => {
         });
 
     } catch (error) {
-        console.error(`[${new Date().toISOString()}] Create resources error:`, error);
-        
-        // Make sure to clear the in-progress flag on error
+        console.error('[ERROR] Create resources error:', error);
+
         const { sessionId } = req.body;
         if (sessionId && sessions.has(sessionId)) {
             sessions.get(sessionId).resourceCreationInProgress = false;
-            console.log(`Cleared in-progress flag due to error for session: ${sessionId}`);
+            console.log(`[INFO] Cleared in-progress flag due to error for session: ${sessionId}`);
         }
-        
+
         res.status(500).json({ error: 'Failed to create resources: ' + error.message });
     }
 });
@@ -252,18 +249,15 @@ app.post('/api/create-resources', async (req, res) => {
 app.post('/api/reset-session', async (req, res) => {
     try {
         const { sessionId } = req.body;
-        
+
         if (!sessionId || !sessions.has(sessionId)) {
             return res.status(400).json({ error: 'Invalid session' });
         }
 
-        // Create new session ID to clear context
         const newSessionId = `${sessionId}-reset-${Date.now()}`;
-        
-        // Copy session data to new session
         const sessionData = sessions.get(sessionId);
         sessions.set(newSessionId, sessionData);
-        
+
         res.json({
             success: true,
             newSessionId: newSessionId,
@@ -271,7 +265,7 @@ app.post('/api/reset-session', async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Session reset error:', error);
+        console.error('[ERROR] Session reset error:', error);
         res.status(500).json({ error: 'Failed to reset session: ' + error.message });
     }
 });
@@ -280,14 +274,13 @@ app.post('/api/reset-session', async (req, res) => {
 app.post('/api/create-cmf-form', async (req, res) => {
     try {
         const { sessionId } = req.body;
-        
+
         if (!sessionId || !sessions.has(sessionId)) {
             return res.status(400).json({ error: 'Invalid session' });
         }
 
-        // Execute the migration workflow orchestrator directly
         const { spawn } = require('child_process');
-        const pythonProcess = spawn('python3', ['-c', `
+        const pythonProcess = spawn(PYTHON_CMD, ['-c', `
 import sys
 import os
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
@@ -316,14 +309,14 @@ print(result)
                     message: 'CMF intake form creation completed'
                 });
             } else {
-                res.status(500).json({ 
-                    error: `CMF creation failed: ${error || output}` 
+                res.status(500).json({
+                    error: `CMF creation failed: ${error || output}`
                 });
             }
         });
 
     } catch (error) {
-        console.error('CMF form creation error:', error);
+        console.error('[ERROR] CMF form creation error:', error);
         res.status(500).json({ error: 'Failed to create CMF form: ' + error.message });
     }
 });
@@ -332,14 +325,13 @@ print(result)
 app.get('/api/download-cmf-form', async (req, res) => {
     try {
         const fileName = 'cmf-intake-form.xlsx';
-        
-        // Generate presigned URL for download
+
         const command = new GetObjectCommand({
             Bucket: process.env.S3_BUCKET_NAME,
             Key: fileName
         });
 
-        const signedUrl = await getSignedUrl(s3Client, command, { expiresIn: 3600 }); // 1 hour
+        const signedUrl = await getSignedUrl(s3Client, command, { expiresIn: 3600 });
 
         res.json({
             success: true,
@@ -348,7 +340,7 @@ app.get('/api/download-cmf-form', async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Download link error:', error);
+        console.error('[ERROR] Download link error:', error);
         res.status(500).json({ error: 'Failed to generate download link: ' + error.message });
     }
 });
@@ -356,7 +348,7 @@ app.get('/api/download-cmf-form', async (req, res) => {
 // Get session data
 app.get('/api/session/:sessionId', (req, res) => {
     const { sessionId } = req.params;
-    
+
     if (!sessions.has(sessionId)) {
         return res.status(404).json({ error: 'Session not found' });
     }
@@ -364,9 +356,9 @@ app.get('/api/session/:sessionId', (req, res) => {
     const sessionData = sessions.get(sessionId);
     res.json({
         success: true,
-        applications: sessionData.applications.map(app => ({
-            name: app.applicationName,
-            id: app.applicationId
+        applications: sessionData.applications.map(appItem => ({
+            name: appItem.applicationName,
+            id: appItem.applicationId
         })),
         uploadedAt: sessionData.uploadedAt
     });

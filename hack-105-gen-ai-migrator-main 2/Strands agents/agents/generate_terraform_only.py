@@ -5,6 +5,10 @@ Simple Infrastructure Deployment - Generate Terraform Files Only
 
 import json
 import os
+import sys
+
+ASSESSMENT_FILE = os.getenv("ASSESSMENT_FILE", "assessment-output.json")
+TERRAFORM_DEPLOYMENTS_DIR = "terraform-deployments"
 
 def extract_region_from_az(availability_zone: str) -> str:
     """Extract AWS region from availability zone"""
@@ -252,8 +256,7 @@ def generate_terraform_files_only(assessment_file_path: str) -> dict:
             )
             
             # Create directory structure
-            base_dir = "./terraform-deployments"
-            tf_dir = os.path.join(base_dir, app_name, config['account_id'])
+            tf_dir = os.path.join(TERRAFORM_DEPLOYMENTS_DIR, app_name, config['account_id'])
             os.makedirs(tf_dir, exist_ok=True)
             
             # Write Terraform configuration
@@ -279,10 +282,8 @@ def generate_terraform_files_only(assessment_file_path: str) -> dict:
     return results
 
 if __name__ == "__main__":
-    assessment_file = "/Users/nitverse/Desktop/AI Migrator/Strands agents/agents/assessment-output.json"
-    
     print("Generating Terraform files...")
-    results = generate_terraform_files_only(assessment_file)
+    results = generate_terraform_files_only(ASSESSMENT_FILE)
     
     print(f"\nGeneration completed!")
     print(f"Generated files for {len(results['generated_apps'])} applications")

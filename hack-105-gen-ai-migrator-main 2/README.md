@@ -48,9 +48,9 @@ This solution provides an end-to-end migration platform powered by **Strands Age
 
 #### Required Cross-Account Role
 Create an IAM role in the target account with the following specifications:
-- **Role Name:** `genai-migrator-prod-cross-account-role` 
+- **Role Name:** `genai-migrator-prod-cross-account-role`
 - **Trust Policy:** Allow assume role from the identity/user running this solution
-- **Permissions:** 
+- **Permissions:**
   - `EC2FullAccess` (or more restrictive EC2 permissions as needed)
   - `VPCFullAccess` (or more restrictive VPC permissions as needed)
 
@@ -96,7 +96,7 @@ Required packages:
 ### 1. Clone Repository
 ```bash
 git clone <repository-url>
-cd ai-migration-platform
+cd genai-migrator-terraform
 ```
 
 ### 2. Environment Configuration
@@ -107,6 +107,13 @@ AWS_REGION=us-east-1
 S3_BUCKET_NAME=your-s3-bucket
 KNOWLEDGE_BASE_ID=your-kb-id
 MIN_SCORE=0.4
+BEDROCK_AGENT_ID=your-agent-id
+BEDROCK_AGENT_ALIAS_ID=your-agent-alias-id
+BEDROCK_AGENT_ID_DEFAULT=your-default-agent-id
+BEDROCK_AGENT_ALIAS_DEFAULT=your-default-agent-alias-id
+BEDROCK_AGENT_ID_WAVE=your-wave-agent-id
+BEDROCK_AGENT_ALIAS_WAVE=your-wave-agent-alias-id
+PYTHON_CMD=python
 ```
 
 ### 3. Deploy Infrastructure Prerequisites
@@ -124,15 +131,15 @@ terraform apply
 pip install -r requirements.txt
 
 # Optional: Node.js dependencies (if using Node.js server)
-cd Application-Strands
+cd "hack-105-gen-ai-migrator-main 2/Strands agents/agents/Application-Strands"
 npm install
 ```
 
 ### 5. Start the Application
 ```bash
 # Using Python Flask server (recommended)
-cd Application-Strands
-python3 server.py
+cd "hack-105-gen-ai-migrator-main 2/Strands agents/agents/Application-Strands"
+python server.py
 
 # Alternative: Using Node.js server
 # node server.js
@@ -197,24 +204,24 @@ http://localhost:3000
 ## File Structure
 
 ```
-├── README.md
-├── requirements.txt
-├── .env
-├── assessment-output.json          # Input assessment file
-├── assessment-output-updated.json  # Updated with infrastructure
-├── cmf-intake-form.xlsx           # Generated CMF form
-├── migration_workflow_orchestrator.py
-├── migration_task_agent.py
-├── knowledge_base_retrieval_agent.py
-├── terraform_deploy_agent.py
-├── Application-Strands/
-│   ├── server.py                  # Flask server (recommended)
-│   ├── server.js                  # Node.js server (alternative)
-│   └── public/
-│       ├── index.html
-│       ├── script.js
-│       └── styles.css
-└── terraform-deployments/         # Generated Terraform configs
+??? README.md
+??? requirements.txt
+??? .env
+??? assessment-output.json          # Input assessment file
+??? assessment-output-updated.json  # Updated with infrastructure
+??? cmf-intake-form.xlsx           # Generated CMF form
+??? migration_workflow_orchestrator.py
+??? migration_task_agent.py
+??? knowledge_base_retrieval_agent.py
+??? terraform_deploy_agent.py
+??? Application-Strands/
+?   ??? server.py                  # Flask server (recommended)
+?   ??? server.js                  # Node.js server (alternative)
+?   ??? public/
+?       ??? index.html
+?       ??? script.js
+?       ??? styles.css
+??? terraform-deployments/         # Generated Terraform configs (gitignored)
 ```
 
 ## API Endpoints
@@ -251,6 +258,7 @@ http://localhost:3000
 4. **CMF Integration Issues**
    - Verify CMF deployment in source/target accounts
    - Check API endpoints and authentication
+   - Provide a valid `FactoryEndpoints.json` in `Strands agents/CMF_Scripts/` (see `FactoryEndpoints.json.example`)
 
 ### Logs and Debugging
 - Server logs: Check console output

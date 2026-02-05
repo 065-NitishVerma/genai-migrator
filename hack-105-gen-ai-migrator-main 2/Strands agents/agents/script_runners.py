@@ -1,10 +1,14 @@
+import os
 import subprocess
+import sys
 
 from services import DeploymentRunner, TaskExecutor
 
+PYTHON_CMD = os.getenv("PYTHON_CMD", sys.executable or "python")
+
 
 class ScriptDeploymentRunner(DeploymentRunner):
-    def __init__(self, python_cmd: str = "python3"):
+    def __init__(self, python_cmd: str = PYTHON_CMD):
         self._python_cmd = python_cmd
 
     def generate(self) -> int:

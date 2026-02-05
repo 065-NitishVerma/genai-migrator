@@ -97,6 +97,8 @@ terraform-deployments/
 terraform-deployments/*/
 assessment-output-updated.json
 cmf-intake-form.xlsx
+FactoryEndpoints.json
+Strands agents/CMF_Scripts/FactoryEndpoints.json
 *.zip
 *.tar.gz
 

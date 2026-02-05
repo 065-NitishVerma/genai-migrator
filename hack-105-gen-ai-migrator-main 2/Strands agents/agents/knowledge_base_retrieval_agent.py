@@ -5,6 +5,8 @@ from strands_tools import retrieve
 import os
 from dotenv import load_dotenv
 
+MODEL_ID = os.getenv("KB_MODEL_ID", "us.anthropic.claude-3-7-sonnet-20250219-v1:0")
+
 # Load environment variables
 load_dotenv()
 
@@ -12,7 +14,7 @@ def create_knowledge_base_agent():
     """Create agent that can retrieve information from Amazon Bedrock Knowledge Bases"""
     
     agent = Agent(
-        model="us.anthropic.claude-3-7-sonnet-20250219-v1:0",
+        model=MODEL_ID,
         tools=[retrieve],
         system_prompt="""You are a knowledge retrieval agent that can search and retrieve information from Amazon Bedrock Knowledge Bases.
 
@@ -49,8 +51,8 @@ if __name__ == "__main__":
     agent = create_knowledge_base_agent()
     
     # Interactive mode
-    print("Knowledge Base Retrieval Agent")
-    print("Ask questions to search the knowledge base. Type 'quit' to exit.")
+    print("[INFO] Knowledge Base Retrieval Agent")
+    print("[INFO] Ask questions to search the knowledge base. Type 'quit' to exit.")
     
     while True:
         question = input("\nQuestion: ")
@@ -61,4 +63,4 @@ if __name__ == "__main__":
             response = agent(question)
             print(f"\nResponse: {response}")
         except Exception as e:
-            print(f"Error: {e}")
+            print(f"[ERROR] {e}")

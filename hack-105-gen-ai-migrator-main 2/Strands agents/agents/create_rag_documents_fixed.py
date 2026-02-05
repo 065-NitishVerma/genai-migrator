@@ -8,16 +8,21 @@ import json
 import os
 from datetime import datetime
 
+ASSESSMENT_FILE = os.getenv("ASSESSMENT_FILE", "assessment-output.json")
+RAG_DIR = "rag-documents"
+
+
 def load_assessment_data():
     """Load the assessment output JSON file"""
-    with open('assessment-output.json', 'r') as f:
+    with open(ASSESSMENT_FILE, 'r') as f:
         return json.load(f)
+
 
 def create_server_document(server, app_info):
     """Create a comprehensive document for a single server"""
     target_account = server['target_accounts'][0]
     vpc_config = target_account['vpc']
-    
+
     # Create a rich, contextual document
     doc = {
         "document_type": "server_migration_profile",
@@ -85,14 +90,15 @@ server migration, {server['serverName']}, {app_info['applicationName']}, {server
             "created_at": datetime.now().isoformat()
         }
     }
-    
+
     return doc
+
 
 def create_application_document(app_info, servers):
     """Create a comprehensive document for an application"""
     waves = list(set(server['waveId'] for server in servers))
     server_names = [server['serverName'] for server in servers]
-    
+
     doc = {
         "document_type": "application_migration_profile",
         "application_id": app_info['applicationId'],
@@ -122,7 +128,7 @@ def create_application_document(app_info, servers):
             "created_at": datetime.now().isoformat()
         }
     }
-    
+
     # Add server details to content
     for server in servers:
         doc["content"] += f"""
@@ -132,7 +138,7 @@ def create_application_document(app_info, servers):
 - **Wave**: {server['waveId']}
 - **Instance Type**: {server['instance_type']}
 - **Private IP**: {server['privateIpAddress']}"""
-    
+
     doc["content"] += f"""
 
 ## Migration Strategy
@@ -142,8 +148,9 @@ def create_application_document(app_info, servers):
 
 ## Keywords for Search
 application migration, {app_info['applicationName']}, {app_info['applicationId']}, {', '.join(waves)}, {', '.join(server_names)}, multi-server, distributed architecture"""
-    
+
     return doc
+
 
 def create_wave_document(wave_id, wave_servers, wave_apps):
     """Create a comprehensive document for a migration wave"""
@@ -169,7 +176,7 @@ def create_wave_document(wave_id, wave_servers, wave_apps):
             "created_at": datetime.now().isoformat()
         }
     }
-    
+
     # Add server details
     for server in wave_servers:
         doc["content"] += f"""
@@ -178,7 +185,7 @@ def create_wave_document(wave_id, wave_servers, wave_apps):
 - **Instance Type**: {server['type']}
 - **Operating System**: {server['os']}
 - **Role**: {server['role']}"""
-    
+
     doc["content"] += f"""
 
 ## Migration Characteristics
@@ -189,48 +196,48 @@ def create_wave_document(wave_id, wave_servers, wave_apps):
 
 ## Keywords for Search
 migration wave, {wave_id}, wave planning, {', '.join([server['name'] for server in wave_servers])}, {', '.join(wave_apps)}"""
-    
+
     return doc
+
 
 def main():
     """Main function to generate RAG-optimized documents"""
-    print("🚀 Creating RAG-Optimized Documents...")
-    
+    print("???? Creating RAG-Optimized Documents...")
+
     # Check if assessment file exists
-    if not os.path.exists('assessment-output.json'):
-        print("❌ Error: assessment-output.json not found!")
+    if not os.path.exists(ASSESSMENT_FILE):
+        print(f"??? Error: {ASSESSMENT_FILE} not found!")
         return
-    
+
     # Create rag-documents directory
-    rag_dir = 'rag-documents'
-    os.makedirs(rag_dir, exist_ok=True)
-    
+    os.makedirs(RAG_DIR, exist_ok=True)
+
     # Load assessment data
     assessment_data = load_assessment_data()
-    
+
     documents = []
     wave_data = {}
-    
+
     # Create individual server documents
-    print("📄 Creating server documents...")
+    print("???? Creating server documents...")
     for app in assessment_data['applications']:
         for server in app['servers']:
             server_doc = create_server_document(server, app)
-            
+
             # Save as JSON file
             filename = f"server_{server['serverId']}_{server['serverName']}.json"
-            filepath = os.path.join(rag_dir, filename)
+            filepath = os.path.join(RAG_DIR, filename)
             with open(filepath, 'w') as f:
                 json.dump(server_doc, f, indent=2)
-            
+
             documents.append(server_doc)
-            print(f"  ✅ Created: {filename}")
-            
+            print(f"  ??? Created: {filename}")
+
             # Collect wave data (fixed)
             wave_id = server['waveId']
             if wave_id not in wave_data:
                 wave_data[wave_id] = {'servers': [], 'apps': set()}
-            
+
             wave_data[wave_id]['servers'].append({
                 'name': server['serverName'],
                 'app': app['applicationName'],
@@ -239,38 +246,38 @@ def main():
                 'role': "Database Server" if "db" in server['serverName'].lower() else "Web Server" if "web" in server['serverName'].lower() else "API Server" if "api" in server['serverName'].lower() else "Application Server"
             })
             wave_data[wave_id]['apps'].add(app['applicationName'])  # Fixed: just add the name as string
-    
+
     # Create application documents
-    print("📄 Creating application documents...")
+    print("???? Creating application documents...")
     for app in assessment_data['applications']:
         app_doc = create_application_document(app, app['servers'])
-        
+
         filename = f"application_{app['applicationId']}_{app['applicationName'].replace('-', '_')}.json"
-        filepath = os.path.join(rag_dir, filename)
+        filepath = os.path.join(RAG_DIR, filename)
         with open(filepath, 'w') as f:
             json.dump(app_doc, f, indent=2)
-        
+
         documents.append(app_doc)
-        print(f"  ✅ Created: {filename}")
-    
+        print(f"  ??? Created: {filename}")
+
     # Create wave documents
-    print("📄 Creating wave documents...")
+    print("???? Creating wave documents...")
     for wave_id, wave_info in wave_data.items():
         wave_apps = list(wave_info['apps'])  # Convert set to list
         wave_doc = create_wave_document(wave_id, wave_info['servers'], wave_apps)
-        
+
         filename = f"wave_{wave_id}.json"
-        filepath = os.path.join(rag_dir, filename)
+        filepath = os.path.join(RAG_DIR, filename)
         with open(filepath, 'w') as f:
             json.dump(wave_doc, f, indent=2)
-        
+
         documents.append(wave_doc)
-        print(f"  ✅ Created: {filename}")
-    
+        print(f"  ??? Created: {filename}")
+
     # Create summary metadata
     summary = {
         "created_at": datetime.now().isoformat(),
-        "source_file": "assessment-output.json",
+        "source_file": ASSESSMENT_FILE,
         "total_documents": len(documents),
         "document_types": {
             "server_profiles": len([d for d in documents if d.get('document_type') == 'server_migration_profile']),
@@ -285,24 +292,24 @@ def main():
             "Cross-references between servers, apps, and waves"
         ]
     }
-    
-    summary_file = os.path.join(rag_dir, 'rag_summary.json')
+
+    summary_file = os.path.join(RAG_DIR, 'rag_summary.json')
     with open(summary_file, 'w') as f:
         json.dump(summary, f, indent=2)
-    
-    print(f"\n🎉 RAG Documents Created!")
-    print(f"\n📊 Summary:")
+
+    print(f"\n???? RAG Documents Created!")
+    print(f"\n???? Summary:")
     print(f"  - Total Documents: {len(documents)}")
     print(f"  - Server Profiles: {summary['document_types']['server_profiles']}")
     print(f"  - Application Profiles: {summary['document_types']['application_profiles']}")
     print(f"  - Wave Profiles: {summary['document_types']['wave_profiles']}")
-    
-    print(f"\n📁 Documents created in '{rag_dir}' directory")
-    print(f"\n🎯 Best Practices Applied:")
+
+    print(f"\n???? Documents created in '{RAG_DIR}' directory")
+    print(f"\n???? Best Practices Applied:")
     for note in summary['optimization_notes']:
         print(f"  - {note}")
-    
-    print(f"\n📋 Next Steps:")
+
+    print(f"\n???? Next Steps:")
     print(f"  1. Upload JSON files to S3 bucket")
     print(f"  2. Configure OpenSearch vector store with Titan embeddings")
     print(f"  3. Set chunk size to 300-500 tokens for optimal retrieval")
@@ -310,6 +317,7 @@ def main():
     print(f"     - 'Show me web-server-01 details'")
     print(f"     - 'What servers are in ECommerce-Frontend?'")
     print(f"     - 'Tell me about wave1 migration plan'")
+
 
 if __name__ == "__main__":
     main()

@@ -5,9 +5,12 @@ from strands.session.file_session_manager import FileSessionManager
 import subprocess
 import os
 import json
+import sys
 from typing import Dict, Any, List
 
 from script_runners import CMFScriptTaskExecutor
+
+PYTHON_CMD = os.getenv("PYTHON_CMD", sys.executable or "python")
 
 # Task configurations from Lambda
 TASK_CONFIGS = {
@@ -147,7 +150,7 @@ def execute_migration_task(task_type: str, parameters: Dict[str, Any]) -> str:
         script_path = os.path.join(cmf_scripts_dir, config['file'])
         
         # Build command arguments
-        cmd = ['python3', script_path]
+        cmd = [PYTHON_CMD, script_path]
         
         # Add parameters as command line arguments
         for key, value in parameters.items():

@@ -1,0 +1,10 @@
+{
+  "LoginApiUrl": "https://<login-api-id>.execute-api.<region>.amazonaws.com",
+  "UserApiUrl": "https://<user-api-id>.execute-api.<region>.amazonaws.com",
+  "Region": "us-east-1",
+  "UserPoolId": "us-east-1_XXXXXXXXX",
+  "UserPoolClientId": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "DynamoDBTable": "migration-factory-ssm-jobs",
+  "AutomationApiEndpoint": "https://<automation-api-id>.execute-api.<region>.amazonaws.com/prod/ssm",
+  "MGNAutomationApiEndpoint": "https://<automation-api-id>.execute-api.<region>.amazonaws.com/prod/mgn"
+}

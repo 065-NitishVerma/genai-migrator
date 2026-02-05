@@ -187,7 +187,6 @@ class AIMigratorApp {
             this.hideProgress();
             console.log(`🏁 Migration task ${taskType} for wave ${waveId} completed`);
         }
-        }
     }
 
     showMGNActionsModal(waveId) {
